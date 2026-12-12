@@ -11,8 +11,8 @@
     --page: #f7f1e8;
     --raised: #f6f2ef;
     --ink: #4d3533;
-    --ink-2: rgb(77 53 51 / .7);
-    --ink-3: rgb(77 53 51 / .5);
+    --ink-2: rgb(77 53 51 / .84);
+    --ink-3: rgb(77 53 51 / .66);
     --ink-4: rgb(77 53 51 / .2);
     --hairline: rgb(77 53 51 / .1);
     --white: #ffffff;
@@ -53,7 +53,7 @@ body::before {
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
-    opacity: .22;
+    opacity: .38;
     pointer-events: none;
     z-index: 0;
 }
@@ -63,14 +63,14 @@ body::before {
     z-index: 1;
     width: 100%;
     max-width: 420px;
-    background: linear-gradient(160deg, rgb(255 255 255 / .46), rgb(255 255 255 / .28));
+    background: linear-gradient(160deg, rgb(255 255 255 / .16), rgb(255 255 255 / .06));
     -webkit-backdrop-filter: blur(26px) saturate(170%);
     backdrop-filter: blur(26px) saturate(170%);
-    border: 1px solid rgb(255 255 255 / .72);
+    border: 1px solid rgb(255 255 255 / .58);
     border-radius: 24px;
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / .75),
-        inset 0 -1px 0 rgb(255 255 255 / .3),
+        inset 0 1px 0 rgb(255 255 255 / .55),
+        inset 0 -1px 0 rgb(255 255 255 / .22),
         0 2px 6px rgb(77 53 51 / .06),
         0 18px 44px rgb(77 53 51 / .14);
     padding: 36px 28px 28px;
@@ -133,9 +133,9 @@ body::before {
 }
 
 .btn-android {
-    background: rgb(77 53 51 / .7);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
+    background: rgb(38 23 21 / .62);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
     color: #ffffff;
     border: 1px solid rgb(255 255 255 / .24);
     box-shadow:
@@ -143,7 +143,7 @@ body::before {
         0 6px 18px rgb(77 53 51 / .18);
 }
 
-.btn-android:hover { background: rgb(61 42 40 / .9); }
+.btn-android:hover { background: rgb(30 18 16 / .78); }
 .btn-android:active { transform: scale(.99); }
 
 .btn-android:focus-visible {
@@ -152,20 +152,20 @@ body::before {
 }
 
 .btn-windows {
-    background: linear-gradient(160deg, rgb(255 255 255 / .42), rgb(255 255 255 / .26));
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
-    color: rgb(77 53 51 / .82);
-    border: 1px solid rgb(255 255 255 / .85);
+    background: linear-gradient(160deg, rgb(255 255 255 / .17), rgb(255 255 255 / .06));
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    color: rgb(45 28 26 / .94);
+    border: 1px solid rgb(255 255 255 / .7);
     cursor: default;
     font-weight: 600;
     box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / .7),
+        inset 0 1px 0 rgb(255 255 255 / .5),
         0 0 0 1px rgb(77 53 51 / .06),
         0 2px 8px rgb(77 53 51 / .05);
 }
 
-.btn-windows .btn-meta { opacity: 1; color: rgb(77 53 51 / .6); font-weight: 500; }
+.btn-windows .btn-meta { opacity: 1; color: rgb(45 28 26 / .72); font-weight: 500; }
 
 @media (prefers-reduced-motion: no-preference) {
     /* transform only: animating opacity on a backdrop-filter surface can tear the blur layer */
@@ -185,7 +185,7 @@ body::before {
 
 @media (min-width: 900px) {
     /* keep the calligraphy strokes from growing too coarse on a wide screen */
-    body::before { background-size: cover; opacity: .18; }
+    body::before { background-size: cover; opacity: .34; }
 }
 </style>
 </head>
