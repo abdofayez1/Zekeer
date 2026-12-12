@@ -8,7 +8,7 @@
 <meta name="description" content="تطبيق للتذكير بالأذكار.">
 <style>
 :root {
-    --page: #fdfcfb;
+    --page: #f7f1e8;
     --raised: #f6f2ef;
     --ink: #4d3533;
     --ink-2: rgb(77 53 51 / .7);
@@ -22,14 +22,15 @@
 
 * { box-sizing: border-box; }
 
-html, body {
-    margin: 0;
-    padding: 0;
+html {
     background: var(--page);
     min-height: 100%;
 }
 
 body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
     color: var(--ink);
     font-family: var(--font-text);
     font-size: 14px;
@@ -39,17 +40,33 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
     padding: 32px 18px;
+    background-color: var(--page);
+}
+
+/* the calligraphy sits behind everything as a faint texture, cover-scaled so it never tiles or seams */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("pattern-cream.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    opacity: .16;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .card {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 420px;
     background: var(--white);
     border: 1px solid var(--hairline);
     border-radius: 24px;
-    box-shadow: 0 1px 2px rgb(77 53 51 / .05);
+    box-shadow: 0 1px 2px rgb(77 53 51 / .06), 0 18px 40px rgb(77 53 51 / .08);
     padding: 36px 28px 28px;
     text-align: center;
 }
@@ -111,7 +128,7 @@ body {
 
 .btn-android {
     background: var(--ink);
-    color: var(--page);
+    color: #fdfcfb;
 }
 
 .btn-android:hover { background: #3d2a28; }
@@ -145,6 +162,11 @@ body {
     .card { padding: 30px 20px 24px; border-radius: 20px; }
     .app-name { font-size: 32px; }
     .btn { padding: 13px 18px; font-size: 14px; }
+}
+
+@media (min-width: 900px) {
+    /* keep the calligraphy strokes from growing too coarse on a wide screen */
+    body::before { background-size: cover; opacity: .12; }
 }
 </style>
 </head>
