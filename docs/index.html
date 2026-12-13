@@ -183,7 +183,7 @@ body::before {
     backdrop-filter: blur(6px) saturate(130%);
     color: rgb(45 28 26 / .94);
     border: 1px solid rgb(255 255 255 / .7);
-    cursor: default;
+    cursor: pointer;
     font-weight: 600;
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / .5),
@@ -192,6 +192,14 @@ body::before {
 }
 
 .btn-windows .btn-meta { opacity: 1; color: rgb(45 28 26 / .72); font-weight: 500; }
+
+.btn-windows:hover { background: linear-gradient(160deg, rgb(255 255 255 / .27), rgb(255 255 255 / .12)); }
+.btn-windows:active { transform: scale(.99); }
+
+.btn-windows:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: no-preference) {
     /* transform only: animating opacity on a backdrop-filter surface can tear the blur layer */
@@ -247,10 +255,10 @@ body::before {
             <span class="btn-label">تحميل لأندرويد</span>
             <span class="btn-meta" dir="ltr">APK · 4.75 MB</span>
         </a>
-        <span class="btn btn-windows" aria-disabled="true">
-            <span class="btn-label">ويندوز</span>
-            <span class="btn-meta">لسه مش جاهز</span>
-        </span>
+        <a class="btn btn-windows" href="https://drive.usercontent.google.com/download?id=1QOR2mHX96l6TyPDZ-AWZcIcWpz-NXQQy&amp;export=download&amp;confirm=t" rel="noopener">
+            <span class="btn-label">تحميل لويندوز</span>
+            <span class="btn-meta" dir="ltr">EXE · 129 MB</span>
+        </a>
     </div>
 </main>
 </body>
