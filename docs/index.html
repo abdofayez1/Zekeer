@@ -284,7 +284,7 @@ body::before {
     <p class="app-name-latin">Zekeer</p>
     <p class="app-line">تطبيق للتذكير بالأذكار.</p>
     <div class="actions">
-        <a class="btn btn-android" data-goatcounter-click="download-apk" href="Zekeer.apk" download="Zekeer.apk" type="application/vnd.android.package-archive">
+        <a class="btn btn-android" data-goatcounter-click="download-apk" data-goatcounter-title="تحميل أندرويد" data-goatcounter-no-session="1" href="Zekeer.apk" download="Zekeer.apk" type="application/vnd.android.package-archive">
             <span class="btn-label">تحميل لأندرويد</span>
             <span class="btn-meta" dir="ltr">APK · 4.75 MB</span>
         </a>
@@ -403,7 +403,7 @@ body::before {
             link.click();
             link.remove();
             if (window.goatcounter && window.goatcounter.count) {
-                window.goatcounter.count({ path: 'download-windows', event: true });
+                window.goatcounter.count({ path: 'download-windows', title: 'تحميل ويندوز', event: true });
             }
             setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
             progress(1);
