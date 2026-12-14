@@ -1,0 +1,137 @@
+name: pwa-setup
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the home screen icons from the app artwork
+        run: |
+          set -euo pipefail
+          command -v rsvg-convert >/dev/null || sudo apt-get install -y -qq librsvg2-bin
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
+          mkdir -p /tmp/art
+          unzip -o -j docs/Zekeer.apk 'assets/public/icon.svg' -d /tmp/art
+          cd /tmp/art
+          sed -i '1s/^\xEF\xBB\xBF//' icon.svg
+          rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
+          rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
+          rsvg-convert -w 820 -h 820 icon.svg -o inner.png
+          convert -size 1024x1024 'xc:#E9E9EB' inner.png -gravity center -composite -resize 512x512 PNG32:icon-maskable-512.png
+          file icon-192.png icon-512.png icon-maskable-512.png
+          cp icon-192.png icon-512.png icon-maskable-512.png "$GITHUB_WORKSPACE/docs/"
+      - name: Write the manifest and the service worker
+        run: |
+          set -euo pipefail
+          cat > docs/manifest.json <<'JSON'
+          {
+            "name": "إحصائيات ذكير",
+            "short_name": "إحصائيات",
+            "description": "إحصائيات صفحة ذكير: الزيارات وضغطات التحميل ورسائل الزوار.",
+            "lang": "ar",
+            "dir": "rtl",
+            "start_url": "z-6ffbea70754c1f847892.html",
+            "scope": "./",
+            "id": "./",
+            "display": "standalone",
+            "background_color": "#f7f1e8",
+            "theme_color": "#f7f1e8",
+            "icons": [
+              { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+              { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+              { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+            ]
+          }
+          JSON
+          cat > docs/sw.js <<'JS'
+          /* ذكير — service worker.
+             Keeps the stats page installable and keeps the last copy for opening offline.
+             Network first: the numbers are refreshed every 15 minutes, so the cached copy
+             is only used when the network fails. */
+          var CACHE = 'zekeer-stats-v1';
+
+          self.addEventListener('install', function () {
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', function (event) {
+            event.waitUntil(
+              caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (key) {
+                  if (key !== CACHE) return caches.delete(key);
+                }));
+              }).then(function () {
+                return self.clients.claim();
+              })
+            );
+          });
+
+          self.addEventListener('fetch', function (event) {
+            var request = event.request;
+            if (request.method !== 'GET') return;
+            if (new URL(request.url).origin !== self.location.origin) return;
+
+            event.respondWith(
+              fetch(request).then(function (response) {
+                if (response && response.ok && response.type === 'basic') {
+                  var copy = response.clone();
+                  caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+                }
+                return response;
+              }).catch(function () {
+                return caches.match(request).then(function (hit) {
+                  return hit || Response.error();
+                });
+              })
+            );
+          });
+          JS
+      - name: Add the manifest link, theme colour and service worker registration to the page
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          path = 'docs/z-6ffbea70754c1f847892.html'
+          page = open(path, encoding='utf-8').read()
+
+          if 'rel="manifest"' not in page:
+              page = page.replace('</title>\n', '</title>\n<link rel="manifest" href="manifest.json">\n<meta name="theme-color" content="#f7f1e8">\n', 1)
+
+          if 'serviceWorker' not in page:
+              script = (
+                  '<script>\n'
+                  "if ('serviceWorker' in navigator) {\n"
+                  "    window.addEventListener('load', function () {\n"
+                  "        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});\n"
+                  '    });\n'
+                  '}\n'
+                  '</script>\n'
+              )
+              page = page.replace('</main>\n</body>', '</main>\n' + script + '</body>', 1)
+
+          open(path, 'w', encoding='utf-8').write(page)
+          print('manifest link:', 'rel="manifest"' in page)
+          print('service worker:', 'serviceWorker' in page)
+          PY
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "abdofayez1"
+          git config user.email "1astaghfer.allah@gmail.com"
+          for attempt in 1 2 3 4 5; do
+            git add -A
+            if git diff --cached --quiet; then
+              echo "nothing to commit"
+              break
+            fi
+            git commit -q -m "Make the stats page installable as an app"
+            if git push; then
+              echo "pushed on attempt $attempt"
+              break
+            fi
+            git pull --rebase --autostash
+            sleep 5
+          done
