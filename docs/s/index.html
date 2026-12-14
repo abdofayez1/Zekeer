@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>إحصائيات ذكير</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzwJ9z3N0cmJyVNl9Ewqf0NPcSCVbunKc-balefcoQvmQ5ZPKBZS1QT-n5Gx7vfKQY/exec">
-<script>
-location.replace("https://script.google.com/macros/s/AKfycbzwJ9z3N0cmJyVNl9Ewqf0NPcSCVbunKc-balefcoQvmQ5ZPKBZS1QT-n5Gx7vfKQY/exec");
-</script>
 <style>
   html, body { margin: 0; }
   body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #0e0f13; color: #e9e9eb; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; text-align: center; padding: 24px; }
@@ -15,6 +12,17 @@ location.replace("https://script.google.com/macros/s/AKfycbzwJ9z3N0cmJyVNl9Ewqf0
 </style>
 </head>
 <body>
-<p>بتحويلك لصفحة الإحصائيات…<br><a href="https://script.google.com/macros/s/AKfycbzwJ9z3N0cmJyVNl9Ewqf0NPcSCVbunKc-balefcoQvmQ5ZPKBZS1QT-n5Gx7vfKQY/exec">اضغط هنا لو الصفحة مفتحتش لوحدها</a></p>
+<p id="msg">بتحويلك لصفحة الإحصائيات…</p>
+<script>
+(function () {
+  var base = "https://script.google.com/macros/s/AKfycbzwJ9z3N0cmJyVNl9Ewqf0NPcSCVbunKc-balefcoQvmQ5ZPKBZS1QT-n5Gx7vfKQY/exec";
+  var m = /[?&]k=([A-Za-z0-9_-]+)/.exec(location.search);
+  if (m) {
+    location.replace(base + "?k=" + m[1]);
+  } else {
+    document.getElementById("msg").textContent = "اللينك ناقص — استخدم اللينك الكامل.";
+  }
+})();
+</script>
 </body>
 </html>
