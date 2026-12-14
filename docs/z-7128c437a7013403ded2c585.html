@@ -140,6 +140,147 @@ body::before {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>إحصائيات — ذكير</title>
+<link rel="preload" href="fonts/aref-ruqaa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/aref-ruqaa-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+    font-family: "Aref Ruqaa";
+    src: url("fonts/aref-ruqaa.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+    font-family: "Aref Ruqaa";
+    src: url("fonts/aref-ruqaa-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    --page: #f7f1e8;
+    --raised: #f6f2ef;
+    --ink: #4d3533;
+    --ink-2: rgb(77 53 51 / .84);
+    --ink-3: rgb(77 53 51 / .8);
+    --ink-4: rgb(77 53 51 / .2);
+    --hairline: rgb(77 53 51 / .1);
+    --white: #ffffff;
+    --font-display: "Aref Ruqaa", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", serif;
+    --font-body: "Aref Ruqaa", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", serif;
+    --font-text: "KMR Melange Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+    background: var(--page);
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+    overscroll-behavior: none;
+    background-color: var(--page);
+}
+
+/* the calligraphy sits behind everything as a faint texture, cover-scaled so it never tiles or seams */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("pattern-cream.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    opacity: .38;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(160deg, rgb(255 255 255 / .16), rgb(255 255 255 / .06));
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
+    backdrop-filter: blur(6px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / .58);
+    border-radius: 24px;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / .55),
+        inset 0 -1px 0 rgb(255 255 255 / .22),
+        0 2px 6px rgb(77 53 51 / .06),
+        0 18px 44px rgb(77 53 51 / .14);
+    padding: 36px 28px 28px;
+    text-align: center;
+}
+
+.app-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 72px;
+    line-height: 1.25;
+    letter-spacing: normal;
+    font-kerning: normal;
+}
+
+.app-name-latin {
+    margin: 8px 0 0;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.app-line {
+    margin: 18px 0 0;
+    font-family: var(--font-body);
+    word-spacing: .12em;
+    font-size: 24px;
+    line-height: 1.75;
+    color: rgb(70 46 44 / .95);
+}
+
+.stats {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 4px;
     padding: 14px 8px 12px;
     border-radius: 18px;
@@ -328,7 +469,12 @@ body::before {
             return response.json();
         }).then(function (data) {
             if (!data || typeof data.visits !== 'number') throw new Error('snapshot');
-            return { visits: data.visits, apk: data.apk, win: data.windows };
+            return {
+                visits: data.visits,
+                apk: data.apk,
+                win: data.windows,
+                fresh: (Date.now() - Date.parse(data.updated || '')) < 45 * 60 * 1000
+            };
         });
     }
 
@@ -351,7 +497,11 @@ body::before {
         });
     }
 
-    fromSnapshot().then(null, fromCounter).then(function (v) {
+    // a snapshot that stopped updating falls back to the live counter
+    fromSnapshot().then(function (snapshot) {
+        if (snapshot.fresh) return snapshot;
+        return fromCounter().then(function (counted) { return counted; }, function () { return snapshot; });
+    }, fromCounter).then(function (v) {
         show(v.visits, v.apk, v.win);
     }, function () {
         show(null, null, null);
