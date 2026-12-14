@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <title>إحصائيات — ذكير</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f7f1e8">
 <link rel="preload" href="fonts/aref-ruqaa.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/aref-ruqaa-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -342,5 +344,12 @@ body::before {
         <!--/MSGS-->
     </section>
 </main>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+}
+</script>
 </body>
 </html>
