@@ -261,6 +261,57 @@ body::before {
     line-height: 1.6;
     color: rgb(45 28 26 / .55);
 }
+
+.msgs {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+}
+
+.msgs-title {
+    margin: 0 0 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: rgb(70 46 44 / .95);
+    text-align: center;
+}
+
+.msg {
+    margin: 0 0 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / .34);
+    border: 1px solid rgb(255 255 255 / .55);
+    text-align: right;
+}
+
+.msg-text {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.9;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.msg-date {
+    margin: 6px 0 0;
+    font-family: var(--font-text);
+    font-size: 11px;
+    line-height: 1.5;
+    color: rgb(45 28 26 / .5);
+}
+
+.msgs-empty {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: rgb(45 28 26 / .5);
+    text-align: center;
+}
 </style>
 </head>
 <body>
@@ -283,6 +334,13 @@ body::before {
         </div>
     </div>
     <p class="updated" id="updated">آخر تحديث 15/12 · 12:58 ص</p>
+
+    <section class="msgs">
+        <h2 class="msgs-title">رسائل الزوار</h2>
+        <!--MSGS-->
+        <p class="msgs-empty">لا رسائل لسه.</p>
+        <!--/MSGS-->
+    </section>
 </main>
 </body>
 </html>
