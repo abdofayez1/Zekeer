@@ -168,6 +168,47 @@ body::before {
     color: rgb(45 28 26 / .72);
 }
 
+.repo {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+}
+
+.repo-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgb(45 28 26 / .72);
+}
+
+.repo-sub {
+    margin: 2px 0 10px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgb(45 28 26 / .55);
+}
+
+.repo-nums {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgb(45 28 26 / .78);
+}
+
+.repo-nums b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 24px;
+    color: rgb(45 28 26 / .94);
+    margin-inline-end: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     /* transform only: animating opacity on a backdrop-filter surface can tear the blur layer */
     .card { animation: rise .5s cubic-bezier(.22, .61, .36, 1) both; }
@@ -197,6 +238,8 @@ body::before {
     .stat { padding: 10px 8px 9px; }
     .stat-num { font-size: 32px; }
     .stat-label { font-size: 13.5px; }
+    .repo { margin-top: 14px; padding-top: 12px; }
+    .repo-nums b { font-size: 20px; }
 }
 
 @media (max-height: 600px) {
@@ -234,9 +277,18 @@ body::before {
             <span class="stat-label">زيارات من غير تحميل</span>
         </div>
     </div>
+    <div class="repo">
+        <p class="repo-title">زيارات الريبو على GitHub</p>
+        <p class="repo-sub">آخر ١٤ يوم · حتى ١٤ ديسمبر</p>
+        <div class="repo-nums">
+            <span><b>0</b> مشاهدات</span>
+            <span><b>0</b> استنساخات</span>
+        </div>
+    </div>
 </main>
 <script>
 (function () {
+    var LIVE = 'https://raw.githubusercontent.com/abdofayez1/Zekeer/stats/stats.json';
     var BASE = 'https://abdofayez1.goatcounter.com/counter/';
     var VISITS = '/Zekeer/';
     var APK = 'download-apk';
@@ -250,26 +302,7 @@ body::before {
         node.textContent = (value === null || value === undefined) ? '—' : String(value);
     }
 
-    function fetchCount(path) {
-        var url = BASE + encodeURIComponent(path) + '.json';
-        return fetch(url, { cache: 'no-store' }).then(function (response) {
-            return response.json();
-        }).then(function (data) {
-            var raw = data && data.count !== undefined ? String(data.count) : '';
-            var digits = raw.replace(/[^0-9]/g, '');
-            return digits === '' ? 0 : parseInt(digits, 10);
-        });
-    }
-
-    Promise.all([
-        fetchCount(VISITS).catch(function () { return null; }),
-        fetchCount(APK).catch(function () { return null; }),
-        fetchCount(WIN).catch(function () { return null; })
-    ]).then(function (values) {
-        var visits = values[0];
-        var apk = values[1];
-        var win = values[2];
-
+    function show(visits, apk, win) {
         setNum('stat-visits', visits);
         setNum('stat-apk', apk);
         setNum('stat-win', win);
@@ -280,6 +313,48 @@ body::before {
         }
         var total = (visits || 0) - (apk || 0) - (win || 0);
         setNum('stat-nodl', total > 0 ? total : 0);
+    }
+
+    function num(value) {
+        var raw = (value === null || value === undefined) ? '' : String(value);
+        var digits = raw.replace(/[^0-9]/g, '');
+        return digits === '' ? 0 : parseInt(digits, 10);
+    }
+
+    // fresh: small snapshot file refreshed every few minutes by a GitHub Action
+    function fromSnapshot() {
+        return fetch(LIVE + '?v=' + Date.now(), { cache: 'no-store' }).then(function (response) {
+            if (!response.ok) throw new Error('snapshot');
+            return response.json();
+        }).then(function (data) {
+            if (!data || typeof data.visits !== 'number') throw new Error('snapshot');
+            return { visits: data.visits, apk: data.apk, win: data.windows };
+        });
+    }
+
+    // fallback: GoatCounter's public counter (cached by them for up to 4 hours)
+    function fetchCount(path) {
+        return fetch(BASE + encodeURIComponent(path) + '.json', { cache: 'no-store' }).then(function (response) {
+            return response.json();
+        }).then(function (data) {
+            return num(data && data.count);
+        });
+    }
+
+    function fromCounter() {
+        return Promise.all([
+            fetchCount(VISITS),
+            fetchCount(APK),
+            fetchCount(WIN)
+        ]).then(function (values) {
+            return { visits: values[0], apk: values[1], win: values[2] };
+        });
+    }
+
+    fromSnapshot().then(null, fromCounter).then(function (v) {
+        show(v.visits, v.apk, v.win);
+    }, function () {
+        show(null, null, null);
     });
 })();
 </script>
