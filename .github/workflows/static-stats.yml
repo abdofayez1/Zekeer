@@ -1,0 +1,70 @@
+name: static-stats
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: static-stats
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh the baked numbers
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, os, re, urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          repo = os.environ['GITHUB_REPOSITORY']
+          with urllib.request.urlopen('https://raw.githubusercontent.com/%s/stats/stats.json' % repo, timeout=30) as r:
+              stats = json.load(r)
+
+          targets = [p for p in glob.glob('docs/z-*.html') if '7128c437' not in p]
+          if not targets:
+              raise SystemExit('no baked page found')
+          path = sorted(targets)[0]
+          html = open(path, encoding='utf-8').read()
+
+          want = {
+              'visits': int(stats.get('visits') or 0),
+              'apk': int(stats.get('apk') or 0),
+              'win': int(stats.get('windows') or 0),
+          }
+          have = {}
+          for key in want:
+              found = re.search(r'id="stat-%s">(\d+)' % key, html)
+              have[key] = int(found.group(1)) if found else None
+
+          if have == want:
+              print('numbers unchanged %s, nothing to write' % want)
+              raise SystemExit(0)
+
+          now = datetime.now(ZoneInfo('Africa/Cairo'))
+          hour = now.hour % 12 or 12
+          ampm = 'ص' if now.hour < 12 else 'م'
+          stamp = 'آخر تحديث %d/%d · %d:%02d %s' % (now.day, now.month, hour, now.minute, ampm)
+
+          new = html
+          for key, value in want.items():
+              new = re.sub(r'(id="stat-%s">)\d+' % key, lambda m, v=value: m.group(1) + str(v), new)
+          new = re.sub(r'(<p class="updated" id="updated">)[^<]*', lambda m: m.group(1) + stamp, new)
+
+          open(path, 'w', encoding='utf-8').write(new)
+          print('updated %s -> %s (%s)' % (path, want, stamp))
+          PY
+      - name: Commit when the page changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name "stats-bot"
+          git config user.email "stats-bot@users.noreply.github.com"
+          git commit -q -am "refresh static stats page"
+          git push
