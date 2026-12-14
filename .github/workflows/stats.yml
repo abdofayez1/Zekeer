@@ -27,11 +27,17 @@ jobs:
           now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           printf '{"visits":%s,"apk":%s,"windows":%s,"updated":"%s"}\n' "$visits" "$apk" "$win" "$now" > /tmp/stats.json
           cat /tmp/stats.json
-      - name: Push snapshot to stats branch
+      - name: Push snapshot when the numbers changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          new=$(jq -c '{v:.visits,a:.apk,w:.windows}' /tmp/stats.json)
+          old=$(curl -fsS -m 20 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/stats/stats.json" 2>/dev/null | jq -c '{v:.visits,a:.apk,w:.windows}' 2>/dev/null || echo '')
+          if [ "$new" = "$old" ]; then
+            echo "numbers unchanged ($new), nothing to push"
+            exit 0
+          fi
           git init -q repo && cd repo
           git config user.name "stats-bot"
           git config user.email "stats-bot@users.noreply.github.com"
