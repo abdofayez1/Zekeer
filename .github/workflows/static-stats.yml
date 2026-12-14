@@ -1,7 +1,7 @@
 name: static-stats
 on:
   schedule:
-    - cron: "23 */3 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,11 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Refresh the baked numbers
+      - name: Refresh the baked numbers and messages
+        env:
+          MSG_URL: ${{ secrets.MSG_URL }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import glob, json, os, re, urllib.request
+          import glob, html, json, os, re, urllib.request
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
@@ -28,34 +30,47 @@ jobs:
           if not targets:
               raise SystemExit('no baked page found')
           path = sorted(targets)[0]
-          html = open(path, encoding='utf-8').read()
+          page = open(path, encoding='utf-8').read()
+          original = page
+
+          def stamp(moment):
+              hour = moment.hour % 12 or 12
+              ampm = 'ص' if moment.hour < 12 else 'م'
+              return '%d/%d · %d:%02d %s' % (moment.day, moment.month, hour, moment.minute, ampm)
 
           want = {
               'visits': int(stats.get('visits') or 0),
               'apk': int(stats.get('apk') or 0),
               'win': int(stats.get('windows') or 0),
           }
-          have = {}
-          for key in want:
-              found = re.search(r'id="stat-%s">(\d+)' % key, html)
-              have[key] = int(found.group(1)) if found else None
-
-          if have == want:
-              print('numbers unchanged %s, nothing to write' % want)
-              raise SystemExit(0)
+          for key, value in want.items():
+              page = re.sub(r'(id="stat-%s">)\d+' % key, lambda m, v=value: m.group(1) + str(v), page)
 
           now = datetime.now(ZoneInfo('Africa/Cairo'))
-          hour = now.hour % 12 or 12
-          ampm = 'ص' if now.hour < 12 else 'م'
-          stamp = 'آخر تحديث %d/%d · %d:%02d %s' % (now.day, now.month, hour, now.minute, ampm)
+          page = re.sub(r'(id="updated">)[^<]*', lambda m: m.group(1) + 'آخر تحديث ' + stamp(now), page)
 
-          new = html
-          for key, value in want.items():
-              new = re.sub(r'(id="stat-%s">)\d+' % key, lambda m, v=value: m.group(1) + str(v), new)
-          new = re.sub(r'(<p class="updated" id="updated">)[^<]*', lambda m: m.group(1) + stamp, new)
+          url = os.environ.get('MSG_URL', '').strip()
+          if url:
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as r:
+                      payload = json.load(r)
+                  messages = payload.get('messages') or []
+                  rows = []
+                  for item in messages[:20]:
+                      when = datetime.fromisoformat(str(item['at']).replace('Z', '+00:00')).astimezone(ZoneInfo('Africa/Cairo'))
+                      text = html.escape(str(item.get('m', '')), quote=False)
+                      rows.append('        <div class="msg"><p class="msg-text">%s</p><p class="msg-date">%s</p></div>' % (text, stamp(when)))
+                  block = '\n'.join(rows) if rows else '        <p class="msgs-empty">لا رسائل لسه.</p>'
+                  page = re.sub(r'(?s)<!--MSGS-->.*?<!--/MSGS-->', lambda m: '<!--MSGS-->\n' + block + '\n        <!--/MSGS-->', page)
+              except Exception as exc:
+                  print('messages fetch failed: %s' % exc)
 
-          open(path, 'w', encoding='utf-8').write(new)
-          print('updated %s -> %s (%s)' % (path, want, stamp))
+          if page == original:
+              print('nothing changed')
+              raise SystemExit(0)
+
+          open(path, 'w', encoding='utf-8').write(page)
+          print('updated %s' % path)
           PY
       - name: Commit when the page changed
         run: |
