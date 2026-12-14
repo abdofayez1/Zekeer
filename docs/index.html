@@ -284,7 +284,7 @@ body::before {
     <p class="app-name-latin">Zekeer</p>
     <p class="app-line">تطبيق للتذكير بالأذكار.</p>
     <div class="actions">
-        <a class="btn btn-android" href="Zekeer.apk" download="Zekeer.apk" type="application/vnd.android.package-archive">
+        <a class="btn btn-android" data-goatcounter-click="download-apk" href="Zekeer.apk" download="Zekeer.apk" type="application/vnd.android.package-archive">
             <span class="btn-label">تحميل لأندرويد</span>
             <span class="btn-meta" dir="ltr">APK · 4.75 MB</span>
         </a>
@@ -402,6 +402,9 @@ body::before {
             document.body.appendChild(link);
             link.click();
             link.remove();
+            if (window.goatcounter && window.goatcounter.count) {
+                window.goatcounter.count({ path: 'download-windows', event: true });
+            }
             setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
             progress(1);
             say('تم التنزيل', true);
@@ -414,5 +417,7 @@ body::before {
     });
 })();
 </script>
+<script data-goatcounter="https://abdofayez1.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
