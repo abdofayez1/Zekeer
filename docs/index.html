@@ -59,6 +59,7 @@ body {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 24px 18px;
@@ -276,6 +277,95 @@ body::before {
     /* keep the calligraphy strokes from growing too coarse on a wide screen */
     body::before { background-size: cover; opacity: .34; }
 }
+
+/* the small bar under the card: a message or a suggestion, sent straight to his stats page */
+.fb {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 14px;
+}
+
+.fb-label {
+    display: block;
+    margin: 0 2px 6px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-3);
+    text-align: center;
+}
+
+.fb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 5px 5px 6px;
+    border-radius: 999px;
+    background: linear-gradient(160deg, rgb(255 255 255 / .17), rgb(255 255 255 / .06));
+    -webkit-backdrop-filter: blur(6px) saturate(130%);
+    backdrop-filter: blur(6px) saturate(130%);
+    border: 1px solid rgb(255 255 255 / .7);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / .5),
+        0 2px 8px rgb(77 53 51 / .05);
+}
+
+.fb-row:focus-within { border-color: rgb(77 53 51 / .3); }
+
+.fb-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 7px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--ink);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.fb-text:focus { outline: none; }
+.fb-text::placeholder { color: rgb(45 28 26 / .42); }
+
+.fb-send {
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 20px;
+    color: #ffffff;
+    background: rgb(38 23 21 / .68);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.fb-send:disabled { opacity: .55; cursor: default; }
+
+.fb-note {
+    margin: 6px 2px 0;
+    min-height: 16px;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    line-height: 16px;
+    color: var(--ink-3);
+    text-align: center;
+}
+
+.fb-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
 </style>
 </head>
 <body>
@@ -297,6 +387,19 @@ body::before {
         <noscript><p class="dl-note">تحميل نسخة ويندوز محتاج تفعيل JavaScript في المتصفح.</p></noscript>
     </div>
 </main>
+
+<section class="fb" id="fb" aria-label="رسالة أو اقتراح">
+    <form class="fb-form" id="fb-form" novalidate>
+        <label class="fb-label" for="fb-text">عندك رسالة أو اقتراح؟</label>
+        <div class="fb-row">
+            <input class="fb-text" id="fb-text" name="m" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="اكتب هنا…">
+            <button class="fb-send" id="fb-send" type="submit">إرسال</button>
+        </div>
+        <p class="fb-note" id="fb-note" role="status" aria-live="polite"></p>
+        <div class="fb-trap" aria-hidden="true"><input id="fb-hp" name="hp" type="text" tabindex="-1" autocomplete="off"></div>
+    </form>
+</section>
+
 <script>
 (function () {
     var btn = document.getElementById('win-dl');
@@ -414,6 +517,51 @@ body::before {
             release(5000);
             if (window.console) console.warn('windows download failed:', error);
         });
+    });
+})();
+</script>
+<script>
+(function () {
+    var form = document.getElementById('fb-form');
+    if (!form) return;
+    var field = document.getElementById('fb-text');
+    var send = document.getElementById('fb-send');
+    var note = document.getElementById('fb-note');
+    var trap = document.getElementById('fb-hp');
+    var endpoint = 'https://script.google.com/macros/s/AKfycbzhFScpJ05dFirYBQb3Xp-EF-beo74rwZmcC2dpcLhpngveulR6mRb8BsIMqMaXrUz3/exec';
+    var opened = Date.now();
+    var lastSent = 0;
+    try { lastSent = Number(window.localStorage.getItem('zekeer-fb') || 0) || 0; } catch (e) { lastSent = 0; }
+
+    function say(text) { note.textContent = text; }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var msg = (field.value || '').replace(/\s+/g, ' ').trim();
+        if (!msg) { say('اكتب رسالتك الأول.'); field.focus(); return; }
+        if (Date.now() - lastSent < 20000) { say('استنى شوية قبل ما تبعت تاني.'); return; }
+        send.disabled = true;
+        say('بنبعت…');
+        var body = JSON.stringify({ m: msg, hp: trap ? trap.value : '', t: Date.now() - opened });
+        var done = function () {
+            lastSent = Date.now();
+            try { window.localStorage.setItem('zekeer-fb', String(lastSent)); } catch (e) {}
+            field.value = '';
+            send.disabled = false;
+            say('وصلت، شكرًا ليك.');
+            setTimeout(function () { if (note.textContent === 'وصلت، شكرًا ليك.') say(''); }, 6000);
+        };
+        var failed = function () {
+            send.disabled = false;
+            say('مش عارف أبعت دلوقتي، جرّب تاني.');
+        };
+        if (!window.fetch) { failed(); return; }
+        fetch(endpoint, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: body
+        }).then(done, failed);
     });
 })();
 </script>
