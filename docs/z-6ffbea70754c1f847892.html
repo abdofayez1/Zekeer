@@ -368,13 +368,25 @@ if ('serviceWorker' in navigator) {
     var list = document.getElementById('msgs-list');
     if (!note || !list) return;
     function say(text) { note.textContent = text; note.hidden = false; }
-    var key = '';
-    try { key = new URLSearchParams(window.location.search).get('k') || ''; } catch (err) { key = ''; }
+    var STORE = 'zekeer.key';
+    function storedKey() { try { return window.localStorage.getItem(STORE) || ''; } catch (err) { return ''; } }
+    function remember(value) { try { window.localStorage.setItem(STORE, value); } catch (err) {} }
+    function forget() { try { window.localStorage.removeItem(STORE); } catch (err) {} }
+    var fromUrl = '';
+    try { fromUrl = new URLSearchParams(window.location.search).get('k') || ''; } catch (err) { fromUrl = ''; }
+    var key = fromUrl || storedKey();
     if (!key) { say('الرسائل بتظهر لما تفتح الصفحة من الرابط الخاص.'); return; }
     var finished = false;
     window.zekeerMessages = function (payload) {
         finished = true;
-        var items = (payload && payload.ok && payload.messages) || [];
+        if (!payload || !payload.ok) {
+            // the key this page used is no longer good: drop it and stay neutral
+            forget();
+            say('الرسائل بتظهر لما تفتح الصفحة من الرابط الخاص.');
+            return;
+        }
+        if (fromUrl) { remember(fromUrl); }
+        var items = payload.messages || [];
         if (!items.length) { say('مفيش رسائل لسه.'); return; }
         note.hidden = true;
         var fmt = new Intl.DateTimeFormat('en-GB', {
