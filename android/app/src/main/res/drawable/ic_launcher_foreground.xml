@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zekeer stats launcher icon: the app's own artwork (soft plate + the ذ mark),
+     drawn inside the adaptive icon safe zone so no launcher mask clips it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F5F5F7"
+        android:pathData="M31.5,24.0 H76.5 A7.5,7.5 0 0 1 84.0,31.5 V76.5 A7.5,7.5 0 0 1 76.5,84.0 H31.5 A7.5,7.5 0 0 1 24.0,76.5 V31.5 A7.5,7.5 0 0 1 31.5,24.0 Z" />
+    <path
+        android:fillColor="#1A1A1C"
+        android:fillType="nonZero"
+        android:pathData="M37.96 50.33C37.92 45.0 39.92 40.67 44.0 38.0C48.33 35.17 54.33 34.83 59.83 36.5C65.33 38.17 69.17 42.0 70.83 47.33C72.25 51.92 71.92 57.0 70.0 61.67C67.67 67.33 63.33 71.0 57.33 72.42C51.83 73.67 45.83 73.17 40.83 70.67C38.17 69.33 36.33 67.33 36.31 65.33C36.28 63.17 38.0 61.83 40.5 62.17C43.0 62.5 45.17 64.0 48.5 64.33C53.5 64.83 58.33 63.33 61.0 59.83C63.5 56.5 64.0 52.0 62.83 47.83C61.67 43.67 58.83 41.0 54.67 40.17C50.5 39.33 46.67 40.33 44.5 43.17C43.17 45.0 43.0 47.33 43.5 49.5C44.0 51.67 42.83 53.0 40.67 53.0C38.83 53.0 37.98 52.0 37.96 50.33ZM53.67 26.74C56.2 26.74 58.25 28.79 58.25 31.33C58.25 33.86 56.2 35.91 53.67 35.91C51.13 35.91 49.08 33.86 49.08 31.33C49.08 28.79 51.13 26.74 53.67 26.74Z" />
+</vector>
+

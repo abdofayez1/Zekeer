@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إحصائيات ذكير</string>
+    <string name="short_name">إحصائيات</string>
+    <string name="offline_title">مفيش اتصال بالنت</string>
+    <string name="offline_hint">اتأكد إن الموبايل متوصل بالإنترنت، وبعدين اسحب لتحت في الشاشة عشان تحدّث الأرقام.</string>
+</resources>
+
