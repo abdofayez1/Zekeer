@@ -54,11 +54,20 @@ jobs:
           cp "$APK" docs/zekeer-stats.apk
           git config user.name "abdofayez1"
           git config user.email "1astaghfer.allah@gmail.com"
+          git add docs/zekeer-stats.apk
+          if git diff --cached --quiet; then
+            echo "the published APK is already up to date"
+            exit 0
+          fi
+          git commit -q -m "Build the stats APK"
           for attempt in 1 2 3 4 5; do
-            git add docs/zekeer-stats.apk
-            if git diff --cached --quiet; then echo "nothing to commit"; break; fi
-            git commit -q -m "Build the stats APK"
-            if git push; then echo "pushed on attempt $attempt"; break; fi
+            if git push; then
+              echo "pushed on attempt $attempt"
+              git ls-tree --long origin/main docs/zekeer-stats.apk
+              exit 0
+            fi
             git pull --rebase --autostash
             sleep 5
           done
+          echo "could not push the APK after 5 attempts"
+          exit 1
