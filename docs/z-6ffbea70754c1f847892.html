@@ -314,6 +314,15 @@ body::before {
     color: rgb(45 28 26 / .5);
     text-align: center;
 }
+
+.msgs-count {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgb(45 28 26 / .78);
+    text-align: center;
+}
 </style>
 </head>
 <body>
@@ -340,7 +349,7 @@ body::before {
     <section class="msgs">
         <h2 class="msgs-title">رسائل الزوار</h2>
         <!--MSGS-->
-        <div class="msg"><p class="msg-text">السلام عليكم</p><p class="msg-date">15/12 · 1:50 ص</p></div>
+        <p class="msgs-count" id="msg-count">عدد الرسائل: 1</p>
         <!--/MSGS-->
     </section>
 </main>
