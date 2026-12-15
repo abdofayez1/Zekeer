@@ -315,12 +315,12 @@ body::before {
     text-align: center;
 }
 
-.msgs-count {
+.msgs-note {
     margin: 0;
     font-family: var(--font-body);
-    font-size: 16px;
+    font-size: 13.5px;
     line-height: 1.8;
-    color: rgb(45 28 26 / .78);
+    color: rgb(45 28 26 / .55);
     text-align: center;
 }
 </style>
@@ -348,9 +348,8 @@ body::before {
 
     <section class="msgs">
         <h2 class="msgs-title">رسائل الزوار</h2>
-        <!--MSGS-->
-        <p class="msgs-count" id="msg-count">عدد الرسائل: 1</p>
-        <!--/MSGS-->
+        <p class="msgs-note" id="msgs-note">الرسائل بتظهر لما تفتح الصفحة من الرابط الخاص.</p>
+        <div id="msgs-list"></div>
     </section>
 </main>
 <script>
@@ -359,6 +358,54 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
     });
 }
+</script>
+<script>
+/* The visitors' words are not in this file. With the key in the URL the page
+   asks the messages endpoint for them over JSONP; without it, or if the call
+   fails, the numbers above stay and this note stays neutral. */
+(function () {
+    var note = document.getElementById('msgs-note');
+    var list = document.getElementById('msgs-list');
+    if (!note || !list) return;
+    function say(text) { note.textContent = text; note.hidden = false; }
+    var key = '';
+    try { key = new URLSearchParams(window.location.search).get('k') || ''; } catch (err) { key = ''; }
+    if (!key) { say('الرسائل بتظهر لما تفتح الصفحة من الرابط الخاص.'); return; }
+    var finished = false;
+    window.zekeerMessages = function (payload) {
+        finished = true;
+        var items = (payload && payload.ok && payload.messages) || [];
+        if (!items.length) { say('مفيش رسائل لسه.'); return; }
+        note.hidden = true;
+        var fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        });
+        items.forEach(function (item) {
+            var parts = {};
+            fmt.formatToParts(new Date(item.at)).forEach(function (part) { parts[part.type] = part.value; });
+            var h24 = Number(parts.hour) % 24;
+            var stamp = Number(parts.day) + '/' + Number(parts.month) + ' · ' + (h24 % 12 || 12) + ':' + parts.minute + ' ' + (h24 < 12 ? 'ص' : 'م');
+            var box = document.createElement('div');
+            box.className = 'msg';
+            var text = document.createElement('p');
+            text.className = 'msg-text';
+            text.textContent = String(item.m || '');
+            var date = document.createElement('p');
+            date.className = 'msg-date';
+            date.textContent = stamp;
+            box.appendChild(text);
+            box.appendChild(date);
+            list.appendChild(box);
+        });
+    };
+    function giveUp() { if (!finished) { say('تعذر تحميل الرسائل دلوقتي.'); } }
+    var tag = document.createElement('script');
+    tag.src = 'https://script.google.com/macros/s/AKfycbzhFScpJ05dFirYBQb3Xp-EF-beo74rwZmcC2dpcLhpngveulR6mRb8BsIMqMaXrUz3/exec?k=' + encodeURIComponent(key) + '&cb=zekeerMessages';
+    tag.onerror = giveUp;
+    document.body.appendChild(tag);
+    window.setTimeout(giveUp, 9000);
+})();
 </script>
 </body>
 </html>
