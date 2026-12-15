@@ -18,24 +18,34 @@ jobs:
           set -euo pipefail
           end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           start=$(date -u -d '365 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          curl -fsS -m 30 -H "Authorization: Bearer $GC_TOKEN" \
+          curl -fsS -m 30 --retry 4 --retry-delay 5 --retry-all-errors \
+            -H "Authorization: Bearer $GC_TOKEN" \
             "https://abdofayez1.goatcounter.com/api/v0/stats/hits?start=$start&end=$end&limit=100" \
             -o /tmp/hits.json
-          visits=$(jq '[.hits[] | select(.path == "/Zekeer") | .count] | add // 0' /tmp/hits.json)
+          visits=$(jq '[.hits[] | select(.path | test("^/Zekeer/?([?#]|$)")) | .count] | add // 0' /tmp/hits.json)
           apk=$(jq '[.hits[] | select(.path == "download-apk") | .count] | add // 0' /tmp/hits.json)
           win=$(jq '[.hits[] | select(.path == "download-windows") | .count] | add // 0' /tmp/hits.json)
           now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          printf '{"visits":%s,"apk":%s,"windows":%s,"updated":"%s"}\n' "$visits" "$apk" "$win" "$now" > /tmp/stats.json
+          old=$(curl -fsS -m 20 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/stats/stats.json" 2>/dev/null || echo '{}')
+          same=$(printf '%s' "$old" | jq -r --argjson v "$visits" --argjson a "$apk" --argjson w "$win" \
+            'if (.visits == $v and .apk == $a and .windows == $w) then "yes" else "no" end' 2>/dev/null || echo no)
+          if [ "$same" = "yes" ]; then
+            updated=$(printf '%s' "$old" | jq -r '.updated // empty')
+            [ -n "$updated" ] || updated=$now
+          else
+            updated=$now
+          fi
+          printf '{"visits":%s,"apk":%s,"windows":%s,"updated":"%s","fetched":"%s"}\n' "$visits" "$apk" "$win" "$updated" "$now" > /tmp/stats.json
           cat /tmp/stats.json
-      - name: Push snapshot when the numbers changed
+      - name: Push the snapshot
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          new=$(jq -c '{v:.visits,a:.apk,w:.windows}' /tmp/stats.json)
-          old=$(curl -fsS -m 20 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/stats/stats.json" 2>/dev/null | jq -c '{v:.visits,a:.apk,w:.windows}' 2>/dev/null || echo '')
+          new=$(jq -c '{v:.visits,a:.apk,w:.windows,f:.fetched}' /tmp/stats.json)
+          old=$(curl -fsS -m 20 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/stats/stats.json" 2>/dev/null | jq -c '{v:.visits,a:.apk,w:.windows,f:.fetched}' 2>/dev/null || echo '')
           if [ "$new" = "$old" ]; then
-            echo "numbers unchanged ($new), nothing to push"
+            echo "snapshot already up to date ($new)"
             exit 0
           fi
           git init -q repo && cd repo
@@ -43,5 +53,5 @@ jobs:
           git config user.email "stats-bot@users.noreply.github.com"
           cp /tmp/stats.json stats.json
           git add stats.json
-          git commit -q -m "stats $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git commit -q -m "stats $(jq -r .fetched /tmp/stats.json)"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:stats
