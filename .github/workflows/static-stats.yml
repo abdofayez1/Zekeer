@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import glob, json, os, re, urllib.request
-          from datetime import datetime
+          from datetime import datetime, timezone
           from zoneinfo import ZoneInfo
 
           repo = os.environ['GITHUB_REPOSITORY']
@@ -44,15 +44,22 @@ jobs:
           for key, value in want.items():
               page = re.sub(r'(id="stat-%s">)\d+' % key, lambda m, v=value: m.group(1) + str(v), page)
 
-          now = datetime.now(ZoneInfo('Africa/Cairo'))
-          page = re.sub(r'(id="updated">)[^<]*', lambda m: m.group(1) + 'آخر تحديث ' + stamp(now), page)
+          # The stamp is when the numbers were pulled from GoatCounter, not when
+          # this page was rebuilt.
+          raw = stats.get('fetched') or stats.get('updated')
+          try:
+              when = datetime.strptime(raw, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+          except (TypeError, ValueError):
+              when = datetime.now(timezone.utc)
+          moment = when.astimezone(ZoneInfo('Africa/Cairo'))
+          page = re.sub(r'(id="updated">)[^<]*', lambda m: m.group(1) + 'آخر تحديث ' + stamp(moment), page)
 
           if page == original:
               print('nothing changed')
               raise SystemExit(0)
 
           open(path, 'w', encoding='utf-8').write(page)
-          print('updated %s' % path)
+          print('updated %s (numbers fetched %s)' % (path, raw))
           PY
       - name: Commit when the page changed
         run: |
