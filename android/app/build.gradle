@@ -41,8 +41,17 @@ android {
     }
 }
 
+configurations.configureEach {
+    resolutionStrategy {
+        // androidx pulls two different Kotlin stdlib lines (1.8.x and 1.6.x);
+        // pin them together so the duplicate-class check stays quiet.
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    }
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 }
-
