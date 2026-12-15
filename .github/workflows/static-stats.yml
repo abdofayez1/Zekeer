@@ -12,13 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Refresh the baked numbers and the message count
+      - name: Refresh the baked numbers and messages
         env:
           MSG_URL: ${{ secrets.MSG_URL }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import glob, json, os, re, urllib.request
+          import glob, html, json, os, re, urllib.request
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
@@ -49,22 +49,21 @@ jobs:
           now = datetime.now(ZoneInfo('Africa/Cairo'))
           page = re.sub(r'(id="updated">)[^<]*', lambda m: m.group(1) + 'آخر تحديث ' + stamp(now), page)
 
-          # The visitors' words are private: this page only ever gets how many
-          # messages there are, never the text. The messages themselves stay in
-          # the protected store behind MSG_URL.
           url = os.environ.get('MSG_URL', '').strip()
           if url:
               try:
                   with urllib.request.urlopen(url, timeout=30) as r:
                       payload = json.load(r)
-                  count = len(payload.get('messages') or [])
-                  if count:
-                      block = '        <p class="msgs-count" id="msg-count">عدد الرسائل: %d</p>' % count
-                  else:
-                      block = '        <p class="msgs-count" id="msg-count">لا رسائل لسه.</p>'
+                  messages = payload.get('messages') or []
+                  rows = []
+                  for item in messages[:20]:
+                      when = datetime.fromisoformat(str(item['at']).replace('Z', '+00:00')).astimezone(ZoneInfo('Africa/Cairo'))
+                      text = html.escape(str(item.get('m', '')), quote=False)
+                      rows.append('        <div class="msg"><p class="msg-text">%s</p><p class="msg-date">%s</p></div>' % (text, stamp(when)))
+                  block = '\n'.join(rows) if rows else '        <p class="msgs-empty">لا رسائل لسه.</p>'
                   page = re.sub(r'(?s)<!--MSGS-->.*?<!--/MSGS-->', lambda m: '<!--MSGS-->\n' + block + '\n        <!--/MSGS-->', page)
               except Exception as exc:
-                  print('message count fetch failed: %s' % exc)
+                  print('messages fetch failed: %s' % exc)
 
           if page == original:
               print('nothing changed')
